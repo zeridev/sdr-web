@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <div style="display: flex; flex-direction: column; gap: 10px; width: 300px; margin: auto; margin-top: 50px;">
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label for="sampleRate">Sample Rate</label>
+            <input type="number" name="sampleRate" id="sampleRate" value="48000">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label for="baudRate">Baud Rate</label>
+            <input type="number" name="baudRate" id="baudRate" value="125">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label for="filterDelay">Filter Delay: 7</label>
+            <input type="range" name="filterDelay" id="filterDelay" value="7" min="0" max="20">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label for="rolloff">Rolloff:  0.3</label>
+            <input type="range" name="rolloff" id="rolloff" value="0.30" min="0" max="1" step="0.01">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label for="frequency">Frequency (Hz)</label>
+            <input type="number" name="frequency" id="frequency" value="1400">
+        </div>
+
+        <textarea name="input" id="input"></textarea>
+        <button id="playButton">Play 8PSK1200F String</button>
+    </div>
+
+    <script src="modem.js"></script>
+    <script  src="script.js"></script>
+    <script>
+        const sampleRateInput = document.getElementById('sampleRate');
+        const baudRateInput = document.getElementById('baudRate');
+
+        const filterDelayLabel = document.querySelector('label[for="filterDelay"]');
+        const filterDelaySlider = document.getElementById('filterDelay');
+
+        const rolloffLabel = document.querySelector('label[for="rolloff"]');
+        const rolloffSlider = document.getElementById('rolloff');
+        const frequencyInput = document.getElementById('frequency');
+
+        const playButton = document.getElementById('playButton');
+        const inputTextArea = document.getElementById('input');
+
+        filterDelaySlider.addEventListener('input', () => {
+            filterDelayLabel.textContent = `Filter Delay: ${filterDelaySlider.value}`;
+        })
+
+        rolloffSlider.addEventListener('input', () => {
+            rolloffLabel.textContent = `Rolloff: ${rolloffSlider.value}`;
+        })
+
+        playButton.addEventListener('click', async () => {
+            const sampleRate = parseInt(sampleRateInput.value);
+            const baudRate = parseInt(baudRateInput.value);
+            const filterDelay = parseInt(filterDelaySlider.value);
+            const rolloff = parseFloat(rolloffSlider.value);
+            const frequency = parseInt(frequencyInput.value);
+
+            const config = {
+                sampleRate: sampleRate,
+                baudRate: baudRate,
+                filterDelay: filterDelay,
+                rolloff: rolloff,
+                frequency: frequency,
+                characterGap: 0
+            }
+
+            const audioBuffer = await generateModemAudio(inputTextArea.value, config);
+            console.log('Generated audio buffer:', audioBuffer);
+            
+            const audioContext = new AudioContext({ sampleRate: sampleRate });
+            const bufferSource = audioContext.createBufferSource();
+            bufferSource.buffer = audioBuffer;
+            bufferSource.connect(audioContext.destination);
+            bufferSource.start();
+        })
+    </script>
+</body>
+</html>
